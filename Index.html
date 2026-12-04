@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài test Sóng dừng – Vật lí 11</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1b2335; --muted:#5f6b85; --line:#e2e7f1;
+  --accent:#2457d6; --accent-ink:#ffffff; --accent-soft:#e8eefc;
+  --ok:#0e7f58; --ok-soft:#e1f4ea; --bad:#c0392b; --bad-soft:#fbe9e7;
+  --warn:#9a6a0a; --warn-soft:#fdf2d6; --wave:#2457d6; --wall:#7b869f;
+  --shadow:0 1px 2px rgba(20,30,60,.06),0 8px 28px rgba(20,30,60,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10141f; --card:#182030; --ink:#e8ecf6; --muted:#9aa6c0; --line:#2a3550;
+    --accent:#6f9bff; --accent-ink:#0b1226; --accent-soft:#1f2c4d;
+    --ok:#4fd1a1; --ok-soft:#14352b; --bad:#ff8a7a; --bad-soft:#3b1f1f;
+    --warn:#f0c15a; --warn-soft:#38300f; --wave:#7ea6ff; --wall:#8793ad;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  font-size:17px;line-height:1.55}
+.wrap{max-width:800px;margin:0 auto;padding:20px 16px 56px}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px}
+@media(max-width:560px){.card{padding:18px}}
+
+/* start */
+.hero h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:6px 0 6px;letter-spacing:-.01em}
+.hero .sub{color:var(--muted);margin:0 0 22px}
+.tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:14px;color:var(--muted)}
+.rules{margin:0 0 22px;padding:14px 16px;border-radius:14px;background:var(--accent-soft);font-size:15px;color:var(--ink)}
+.rules ul{margin:6px 0 0;padding-left:20px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 22px}
+@media(max-width:560px){.modes,.stats{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+.mode{text-align:left;border:2px solid var(--line);background:transparent;border-radius:14px;padding:14px 16px}
+.mode b{display:block}
+.mode span{font-size:14px;color:var(--muted)}
+.mode[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.btn{border:0;border-radius:12px;padding:12px 22px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--accent);filter:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn.big{width:100%;padding:15px 22px;font-size:18px}
+
+/* quiz */
+.top{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+.count{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.linkbtn{background:none;border:0;color:var(--muted);font-size:14px;text-decoration:underline;padding:4px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-size:14px;color:var(--muted)}
+.chip{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.chip.l2{background:var(--warn-soft);color:var(--warn)}
+.qtext{font-size:19px;font-weight:500;margin:0 0 16px}
+.fig{margin:0 0 18px;border:1px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center}
+.fig svg{width:100%;max-width:560px;height:auto}
+.fig .cap{font-size:13px;color:var(--muted);margin:0 0 4px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;padding:13px 16px;border-radius:14px;
+  border:2px solid var(--line);background:transparent;transition:border-color .12s,background .12s}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;
+  background:var(--accent-soft);color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel .k{background:var(--accent);color:var(--accent-ink)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .k{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+
+.tf{display:grid;gap:10px}
+.st{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.st.ok{border-color:var(--ok);background:var(--ok-soft)}
+.st.bad{border-color:var(--bad);background:var(--bad-soft)}
+.st .k{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--accent-soft);color:var(--accent)}
+.tog{display:flex;gap:6px}
+.tog button{border:2px solid var(--line);background:transparent;border-radius:10px;padding:6px 14px;font-weight:600;min-width:64px}
+.tog button:hover:not([disabled]){border-color:var(--accent)}
+.tog button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tog button[disabled]{cursor:default}
+.st .why{grid-column:1/-1;font-size:15px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+@media(max-width:560px){.st{grid-template-columns:auto 1fr}.tog{grid-column:1/-1}.tog button{flex:1}}
+
+.sa{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sa input{flex:1;min-width:150px;font:inherit;font-size:22px;font-weight:600;padding:12px 16px;border-radius:14px;
+  border:2px solid var(--line);background:transparent;color:var(--ink);outline:none;font-variant-numeric:tabular-nums}
+.sa input:focus{border-color:var(--accent)}
+.sa input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.sa input.bad{border-color:var(--bad);background:var(--bad-soft)}
+.sa .unit{color:var(--muted)}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+
+.fb{margin-top:18px;padding:14px 16px;border-radius:14px;font-size:16px}
+.fb.ok{background:var(--ok-soft);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);border-left:5px solid var(--bad)}
+.fb.part{background:var(--warn-soft);border-left:5px solid var(--warn)}
+.fb b.h{display:block;margin-bottom:2px}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 1px}
+.fr>span:last-child{padding:1px 3px 0}
+
+.nav{display:flex;gap:10px;margin-top:22px;align-items:center}
+.nav .sp{flex:1}
+details.map{margin-top:16px}
+details.map summary{cursor:pointer;color:var(--muted);font-size:15px;list-style:none}
+details.map summary::-webkit-details-marker{display:none}
+.grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.grid button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:14px}
+.grid button.cur{outline:2.5px solid var(--accent);outline-offset:1px}
+.grid button.a{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.grid button.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.grid button.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.grid button.part{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.gsec{flex-basis:100%;font-size:13px;color:var(--muted);margin:6px 0 0}
+
+.banner{padding:10px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:15px;margin:0 0 14px}
+
+/* result */
+.score{text-align:center;margin:4px 0 20px}
+.score .n{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--accent)}
+.score .n small{font-size:24px;color:var(--muted);font-weight:600}
+.score p{margin:8px 0 0;color:var(--muted)}
+table.res{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:16px}
+table.res th,table.res td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.res td:last-child,table.res th:last-child{text-align:right}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:1.5px solid}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.row .btn{flex:1;min-width:170px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============ Hình vẽ sóng dừng (SVG) ============ */
+function figSVG(f){
+  const W=560,H=176,x0=52,x1=508,L=x1-x0,my=86,amp=54;
+  const env=t=> f.type==='ff' ? Math.sin(f.n*Math.PI*t) : Math.sin(f.q*Math.PI/2*t);
+  let a='',b='';
+  for(let i=0;i<=240;i++){
+    const t=i/240,x=(x0+L*t).toFixed(1),y=amp*env(t);
+    a+=(i?'L':'M')+x+' '+(my-y).toFixed(1);
+    b+=(i?'L':'M')+x+' '+(my+y).toFixed(1);
+  }
+  const hatch=(x,dir)=>{
+    let s=`<line x1="${x}" y1="${my-34}" x2="${x}" y2="${my+34}" stroke="var(--wall)" stroke-width="3"/>`;
+    for(let k=-34;k<=30;k+=8) s+=`<line x1="${x}" y1="${my+k+8}" x2="${x+dir*9}" y2="${my+k}" stroke="var(--wall)" stroke-width="1.6"/>`;
+    return s;
+  };
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${f.alt||'Sóng dừng trên sợi dây'}">`;
+  s+=`<line x1="${x0}" y1="${my}" x2="${x1}" y2="${my}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="5 5" opacity=".7"/>`;
+  s+=`<path d="${a}" fill="none" stroke="var(--wave)" stroke-width="2.6" stroke-linecap="round"/>`;
+  s+=`<path d="${b}" fill="none" stroke="var(--wave)" stroke-width="2.6" stroke-linecap="round" opacity=".55" stroke-dasharray="1 0"/>`;
+  s+=hatch(x0,-1);
+  if(f.type==='ff') s+=hatch(x1,1);
+  else{
+    s+=`<line x1="${x1}" y1="${my-40}" x2="${x1}" y2="${my+40}" stroke="var(--wall)" stroke-width="3"/>`;
+    s+=`<circle cx="${x1}" cy="${my}" r="7" fill="var(--card)" stroke="var(--wall)" stroke-width="3"/>`;
+  }
+  s+=`<circle cx="${x0}" cy="${my}" r="4.5" fill="var(--wave)"/>`;
+  if(f.type==='ff') s+=`<circle cx="${x1}" cy="${my}" r="4.5" fill="var(--wave)"/>`;
+  s+=`<text x="${x0}" y="${H-10}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">A</text>`;
+  s+=`<text x="${x1}" y="${H-10}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">B</text>`;
+  (f.marks||[]).forEach(m=>{
+    const x=x0+L*m.t;
+    s+=`<circle cx="${x}" cy="${my}" r="5.5" fill="var(--bad)" stroke="var(--card)" stroke-width="2"/>`;
+    s+=`<text x="${x}" y="${my+(m.dy||30)}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--bad)">${m.l}</text>`;
+  });
+  return s+`</svg>`;
+}
+
+/* ============ Ngân hàng câu hỏi ============ */
+const Q=[
+/* ---------- PHẦN I: 18 câu trắc nghiệm ---------- */
+{t:'mcq',lv:'Hiểu',
+ q:'Một sợi dây đàn hồi có một đầu gắn chặt vào tường. Sóng truyền tới đầu cố định đó và bị phản xạ. Phát biểu nào sau đây đúng về điểm phản xạ?',
+ o:['Sóng phản xạ cùng pha với sóng tới nên điểm đó là bụng sóng.',
+    'Sóng phản xạ ngược pha với sóng tới nên điểm đó là nút sóng.',
+    'Sóng phản xạ ngược pha với sóng tới nên điểm đó là bụng sóng.',
+    'Sóng phản xạ cùng pha với sóng tới nên điểm đó là nút sóng.'],a:1,
+ e:'Vật cản cố định làm sóng phản xạ <b>ngược pha</b> với sóng tới. Hai sóng triệt tiêu nhau nên điểm phản xạ đứng yên – đó là <b>nút sóng</b>.'},
+
+{t:'mcq',lv:'Hiểu',
+ q:'Tại đầu tự do của sợi dây, sóng phản xạ cùng pha với sóng tới. Phần tử dây ở đầu tự do dao động với biên độ',
+ o:['bằng 0.','gấp đôi biên độ của sóng tới.','bằng biên độ của sóng tới.','bằng một nửa biên độ của sóng tới.'],a:1,
+ e:'Hai sóng cùng pha nên cộng hưởng: biên độ tổng hợp gấp đôi biên độ sóng tới. Đầu tự do là <b>bụng sóng</b>.'},
+
+{t:'mcq',lv:'Hiểu',
+ fig:{type:'ff',n:3,alt:'Sợi dây AB hai đầu cố định có 3 bó sóng'},
+ q:'Hình vẽ mô tả sóng dừng trên sợi dây AB có hai đầu cố định. Số nút sóng (kể cả hai đầu dây) và số bụng sóng trên dây lần lượt là',
+ o:['4 nút và 3 bụng.','3 nút và 4 bụng.','4 nút và 4 bụng.','3 nút và 3 bụng.'],a:0,
+ e:'Trên hình có <b>3 bó sóng</b> → 3 bụng. Hai đầu dây cố định là hai nút nên số nút = 3 + 1 = <b>4</b>.'},
+
+{t:'mcq',lv:'Hiểu',
+ fig:{type:'ff',n:5,alt:'Sợi dây AB hai đầu cố định có 5 bó sóng'},
+ q:'Sóng dừng trên sợi dây AB hai đầu cố định được mô tả như hình vẽ, bước sóng của sóng trên dây là λ. Chiều dài AB bằng',
+ o:['5λ.','2λ.','2,5λ.','1,25λ.'],a:2,
+ e:'Mỗi bó sóng dài {λ|2}. Trên hình có 5 bó nên AB = 5·{λ|2} = <b>2,5λ</b>.'},
+
+{t:'mcq',lv:'Suy luận',
+ fig:{type:'ff',n:2,marks:[{t:.5,l:'M',dy:34}],alt:'Sợi dây AB hai đầu cố định có 2 bó sóng, điểm M là trung điểm AB'},
+ q:'Sóng dừng trên sợi dây AB hai đầu cố định được mô tả như hình vẽ. Gọi M là trung điểm của AB. Phát biểu nào sau đây đúng?',
+ o:['M là một nút sóng nên luôn đứng yên.',
+    'M là một bụng sóng vì nằm ở giữa dây.',
+    'M dao động với biên độ bằng một nửa biên độ của bụng sóng.',
+    'M dao động cùng pha với mọi điểm khác trên dây.'],a:0,
+ e:'Dây có 2 bó sóng, mỗi bó dài {λ|2}, nên trung điểm AB chính là chỗ hai bó tiếp giáp nhau: đó là <b>nút sóng</b>, luôn đứng yên. Hai bó liền kề còn dao động ngược pha nhau.'},
+
+{t:'mcq',lv:'Suy luận',
+ q:'Sợi dây hai đầu cố định đang có sóng dừng với 3 bụng. Giữ nguyên tốc độ truyền sóng và chiều dài dây, nếu tăng tần số lên gấp đôi thì sóng dừng ổn định mới trên dây có số bụng là',
+ o:['3.','4.','5.','6.'],a:3,
+ e:'f = n·{v|2L} ⇒ f tỉ lệ thuận với n. Tần số tăng gấp đôi thì n tăng gấp đôi: 3 × 2 = <b>6 bụng</b>.'},
+
+{t:'mcq',lv:'Suy luận',
+ q:'Sợi dây có hai đầu cố định, dây dài L đang có sóng dừng 2 bụng. Giữ nguyên tần số và tốc độ truyền sóng, để trên dây có sóng dừng 4 bụng thì chiều dài dây phải',
+ o:['giảm một nửa.','giữ nguyên.','tăng gấp đôi.','tăng gấp bốn.'],a:2,
+ e:'v và f không đổi ⇒ λ không đổi. Từ L = n·{λ|2} ⇒ L tỉ lệ với n. n tăng từ 2 lên 4 nên L <b>tăng gấp đôi</b>.'},
+
+{t:'mcq',lv:'Hiểu',
+ q:'Trên dây có sóng dừng, khoảng cách giữa một nút và một bụng kề nhau là 6 cm. Khoảng cách giữa hai bụng liên tiếp là',
+ o:['6 cm.','12 cm.','24 cm.','3 cm.'],a:1,
+ e:'Nút – bụng kề nhau cách {λ|4} = 6 cm ⇒ λ = 24 cm. Hai bụng liên tiếp cách {λ|2} = <b>12 cm</b>.'},
+
+{t:'mcq',lv:'Suy luận',
+ q:'Sợi dây một đầu cố định, một đầu tự do. Tần số nhỏ nhất để trên dây có sóng dừng là f<sub>1</sub>. Tần số tiếp theo để trên dây có sóng dừng là',
+ o:['1,5f<sub>1</sub>.','2f<sub>1</sub>.','2,5f<sub>1</sub>.','3f<sub>1</sub>.'],a:3,
+ e:'Một đầu cố định, một đầu tự do: L = (2n+1){λ|4} ⇒ f = (2n+1)·{v|4L}. Các tần số là f<sub>1</sub>, 3f<sub>1</sub>, 5f<sub>1</sub>,… (chỉ các bội số <b>lẻ</b>) nên tần số kế tiếp là <b>3f<sub>1</sub></b>.'},
+
+{t:'mcq',lv:'Hiểu',
+ fig:{type:'fx',q:3,alt:'Sợi dây AB, đầu A cố định, đầu B tự do, có 3 phần tư bước sóng'},
+ q:'Hình vẽ mô tả sóng dừng trên sợi dây AB, đầu A cố định, đầu B tự do. Bước sóng của sóng trên dây là λ. Chiều dài AB bằng',
+ o:['{λ|2}.','{3λ|4}.','{3λ|2}.','λ.'],a:1,
+ e:'Từ nút A đến bụng B có 3 đoạn, mỗi đoạn nút – bụng dài {λ|4} nên AB = <b>{3λ|4}</b>.'},
+
+{t:'mcq',lv:'Suy luận',
+ q:'Sợi dây hai đầu cố định, tần số nhỏ nhất để có sóng dừng là 30 Hz. Tần số nào sau đây <b>không thể</b> tạo ra sóng dừng trên dây này?',
+ o:['60 Hz.','90 Hz.','120 Hz.','45 Hz.'],a:3,
+ e:'Các tần số có sóng dừng là f = n·30 Hz (n nguyên): 30, 60, 90, 120… Tần số 45 Hz = 1,5 × 30 Hz không phải bội nguyên nên <b>không</b> có sóng dừng.'},
+
+{t:'mcq',lv:'Hiểu',
+ q:'Trên dây có sóng dừng, hai phần tử M và N (không phải là nút) nằm ở hai bó sóng liền kề nhau thì M và N dao động',
+ o:['ngược pha nhau.','cùng pha với nhau.','vuông pha với nhau.','lệch pha nhau một góc bất kì.'],a:0,
+ e:'Các phần tử trong cùng một bó dao động cùng pha, còn hai bó liền kề thì dao động <b>ngược pha</b> với nhau.'},
+
+{t:'mcq',lv:'Hiểu',
+ q:'Phát biểu nào sau đây đúng khi so sánh sóng dừng với sóng truyền?',
+ o:['Vị trí các nút và bụng của sóng dừng cố định, còn đỉnh sóng của sóng truyền dịch chuyển theo phương truyền sóng.',
+    'Sóng dừng truyền năng lượng dọc theo dây với tốc độ v.',
+    'Mọi phần tử dây trong sóng dừng đều dao động với cùng biên độ.',
+    'Sóng dừng chỉ hình thành khi sóng tới và sóng phản xạ có tần số khác nhau.'],a:0,
+ e:'Sóng dừng có các nút, bụng đứng yên trong không gian nên không “chạy” dọc dây. Biên độ các phần tử khác nhau (từ 0 đến cực đại), và hai sóng tạo ra sóng dừng có cùng tần số.'},
+
+{t:'mcq',lv:'Suy luận',
+ q:'Khi gảy dây đàn ghita, người chơi chạm nhẹ vào trung điểm sợi dây (hai đầu dây cố định) để trên dây có nút sóng tại trung điểm. Âm phát ra có tần số thấp nhất bằng bao nhiêu lần tần số âm cơ bản f<sub>1</sub>?',
+ o:['{1|2}.','1.','2.','3.'],a:2,
+ e:'Nút tại trung điểm ⇒ dây chia thành 2 bó sóng (n = 2). Vì f = n·f<sub>1</sub> nên tần số thấp nhất là <b>2f<sub>1</sub></b> (hoạ âm bậc 2).'},
+
+{t:'mcq',lv:'Suy luận',
+ q:'Một ống sáo dài L, đầu kín là nút sóng, đầu hở là bụng sóng. Ở âm cơ bản, trong ống chỉ có một nút (đầu kín) và một bụng (đầu hở) kề nhau. Bước sóng của âm cơ bản bằng',
+ o:['L.','2L.','4L.','{L|4}.'],a:2,
+ e:'Nút và bụng kề nhau cách {λ|4}. Vậy L = {λ|4} ⇒ λ = <b>4L</b>.'},
+
+{t:'mcq',lv:'Suy luận',
+ q:'Sợi dây hai đầu cố định, dài L, đang có sóng dừng với n bụng. Tăng lực căng dây làm tốc độ truyền sóng tăng. Để vẫn có sóng dừng với n bụng thì tần số của nguồn phải',
+ o:['tăng, vì λ = {2L|n} không đổi nên f = {v|λ} tăng.',
+    'giảm, vì v tăng thì chu kì sóng tăng.',
+    'không đổi, vì tần số do nguồn quyết định.',
+    'không đổi, vì L và n không đổi.'],a:0,
+ e:'Với L và n không đổi thì λ = {2L|n} không đổi. Khi v tăng, f = {v|λ} phải <b>tăng</b> tương ứng.'},
+
+{t:'mcq',lv:'Hiểu',
+ q:'Một sợi dây dài 60 cm, hai đầu cố định, có sóng dừng với 3 bụng. Bước sóng của sóng trên dây là',
+ o:['20 cm.','30 cm.','60 cm.','40 cm.'],a:3,
+ e:'L = n·{λ|2} ⇒ λ = {2L|n} = {2·60|3} = <b>40 cm</b>.'},
+
+{t:'mcq',lv:'Suy luận',
+ q:'Trên dây có sóng dừng, biên độ dao động ở bụng là 4 cm. Biên độ của phần tử dây cách nút gần nhất một khoảng d được tính bởi A = A<sub>bụng</sub>·|sin({2πd|λ})|. Phần tử M cách nút gần nhất {λ|12} có biên độ',
+ o:['1 cm.','2 cm.','2√3 cm.','4 cm.'],a:1,
+ e:'A = 4·|sin({2π|12})| = 4·sin30° = 4·0,5 = <b>2 cm</b>.'},
+
+/* ---------- PHẦN II: 4 câu đúng – sai ---------- */
+{t:'tf',lv:'Suy luận',
+ q:'Một sợi dây dài 1,2 m, hai đầu cố định, có sóng dừng với 4 bụng sóng. Tần số sóng là 100 Hz.',
+ s:[
+  {t:'Bước sóng của sóng trên dây là 0,6 m.',a:true,e:'λ = {2L|n} = {2·1,2|4} = 0,6 m.'},
+  {t:'Tốc độ truyền sóng trên dây là 60 m/s.',a:true,e:'v = λf = 0,6 × 100 = 60 m/s.'},
+  {t:'Kể cả hai đầu dây, trên dây có 4 nút sóng.',a:false,e:'4 bụng tức 4 bó sóng, số nút = 4 + 1 = 5 nút.'},
+  {t:'Giữ nguyên tốc độ truyền sóng, để trên dây có 6 bụng thì tần số phải là 120 Hz.',a:false,e:'f tỉ lệ với n: f′ = 100 × {6|4} = 150 Hz.'}]},
+
+{t:'tf',lv:'Suy luận',
+ q:'Một sợi dây dài 0,9 m, đầu A cố định, đầu B tự do. Trên dây có sóng dừng với 3 nút sóng (kể cả đầu A), tần số sóng là 50 Hz.',
+ s:[
+  {t:'Đầu A là nút sóng, đầu B là bụng sóng.',a:true,e:'Đầu cố định là nút, đầu tự do là bụng.'},
+  {t:'Chiều dài dây bằng {5λ|4}.',a:true,e:'Có 3 nút thì n + 1 = 3 ⇒ n = 2, L = (2n+1){λ|4} = {5λ|4}.'},
+  {t:'Khoảng cách giữa một nút và một bụng liên tiếp là 0,36 m.',a:false,e:'λ = {4L|5} = 0,72 m, nên nút – bụng liên tiếp cách {λ|4} = 0,18 m.'},
+  {t:'Tốc độ truyền sóng trên dây là 36 m/s.',a:true,e:'v = λf = 0,72 × 50 = 36 m/s.'}]},
+
+{t:'tf',lv:'Hiểu',
+ fig:{type:'ff',n:4,alt:'Sợi dây AB dài 120 cm hai đầu cố định có 4 bó sóng'},
+ q:'Hình vẽ mô tả sóng dừng trên sợi dây AB dài 120 cm, hai đầu cố định, tần số sóng là 40 Hz.',
+ s:[
+  {t:'Kể cả hai đầu dây, trên dây có 5 nút sóng và 4 bụng sóng.',a:true,e:'Hình có 4 bó sóng ⇒ 4 bụng và 4 + 1 = 5 nút.'},
+  {t:'Bước sóng của sóng trên dây bằng 120 cm.',a:false,e:'AB = 4·{λ|2} = 2λ ⇒ λ = 60 cm.'},
+  {t:'Hai phần tử dây ở hai bó sóng liền kề (không phải nút) dao động ngược pha nhau.',a:true,e:'Hai bó liền kề dao động ngược pha.'},
+  {t:'Khoảng cách giữa hai bụng sóng liên tiếp là 60 cm.',a:false,e:'Hai bụng liên tiếp cách {λ|2} = 30 cm.'}]},
+
+{t:'tf',lv:'Suy luận',
+ q:'Một sợi dây dài 1,5 m, hai đầu cố định. Tần số nhỏ nhất để trên dây có sóng dừng là 20 Hz.',
+ s:[
+  {t:'Tốc độ truyền sóng trên dây là 60 m/s.',a:true,e:'f<sub>1</sub> = {v|2L} ⇒ v = 2Lf<sub>1</sub> = 2 × 1,5 × 20 = 60 m/s.'},
+  {t:'Khi tần số là 60 Hz, trên dây có 4 bụng sóng.',a:false,e:'f = n·20 ⇒ n = {60|20} = 3, tức 3 bụng sóng.'},
+  {t:'Tần số 50 Hz cũng tạo được sóng dừng trên dây.',a:false,e:'{50|20} = 2,5 không nguyên nên không có sóng dừng ổn định.'},
+  {t:'Hai tần số liên tiếp có sóng dừng trên dây hơn kém nhau 20 Hz.',a:true,e:'f<sub>n+1</sub> − f<sub>n</sub> = {v|2L} = 20 Hz.'}]},
+
+/* ---------- PHẦN III: 6 câu trả lời ngắn ---------- */
+{t:'sa',lv:'Hiểu',u:'cm',ans:30,
+ q:'Sợi dây AB dài 0,75 m, hai đầu cố định, có sóng dừng với 5 bụng sóng. Tính bước sóng của sóng trên dây (đơn vị: cm).',
+ e:'λ = {2L|n} = {2·75|5} = <b>30 cm</b>.'},
+
+{t:'sa',lv:'Suy luận',u:'m/s',ans:36,
+ q:'Sợi dây hai đầu cố định, có sóng dừng với tần số 120 Hz. Khoảng cách giữa 4 nút sóng liên tiếp là 45 cm. Tính tốc độ truyền sóng trên dây (đơn vị: m/s).',
+ e:'4 nút liên tiếp có 3 khoảng {λ|2}: 3·{λ|2} = 45 cm ⇒ λ = 30 cm = 0,3 m. v = λf = 0,3 × 120 = <b>36 m/s</b>.'},
+
+{t:'sa',lv:'Suy luận',u:'m/s',ans:48,
+ q:'Sợi dây dài 1,05 m, một đầu cố định, một đầu tự do, có sóng dừng với 4 bụng sóng (kể cả bụng ở đầu tự do), tần số 80 Hz. Tính tốc độ truyền sóng trên dây (đơn vị: m/s).',
+ e:'Số bụng = n + 1 = 4 ⇒ n = 3. L = (2n+1){λ|4} = {7λ|4} ⇒ λ = {4·1,05|7} = 0,6 m. v = λf = 0,6 × 80 = <b>48 m/s</b>.'},
+
+{t:'sa',lv:'Suy luận',u:'m/s',ans:60,
+ q:'Sợi dây dài 1,2 m, hai đầu cố định. Hai tần số liên tiếp để trên dây có sóng dừng là 75 Hz và 100 Hz. Tính tốc độ truyền sóng trên dây (đơn vị: m/s).',
+ e:'Hai tần số liên tiếp hơn kém nhau {v|2L}: 100 − 75 = {v|2·1,2} ⇒ v = 25 × 2,4 = <b>60 m/s</b>.'},
+
+{t:'sa',lv:'Suy luận',u:'cm',ans:4,
+ q:'Trên dây có sóng dừng với bước sóng 48 cm, biên độ dao động tại bụng là 8 mm. Phần tử M dao động với biên độ 4 mm. Tính khoảng cách ngắn nhất từ M đến nút sóng (đơn vị: cm).',
+ e:'4 = 8·|sin({2πd|λ})| ⇒ sin({2πd|λ}) = 0,5 ⇒ {2πd|λ} = {π|6} ⇒ d = {λ|12} = {48|12} = <b>4 cm</b>.'},
+
+{t:'sa',lv:'Suy luận',u:'bụng',ans:10,
+ q:'Sợi dây dài 60 cm, hai đầu cố định, tốc độ truyền sóng trên dây là 24 m/s. Tăng dần tần số của nguồn từ 0 đến 200 Hz. Số bụng sóng lớn nhất có thể xuất hiện trên dây là bao nhiêu?',
+ e:'f = n·{v|2L} = n·{24|1,2} = 20n (Hz). Điều kiện f ≤ 200 Hz ⇒ n ≤ 10. Vậy số bụng lớn nhất là <b>10</b>.'}
+];
+
+const SEC={
+  mcq:{no:'Phần I',name:'Trắc nghiệm nhiều phương án lựa chọn',pt:'0,25 điểm / câu'},
+  tf:{no:'Phần II',name:'Trắc nghiệm đúng – sai',pt:'tối đa 1 điểm / câu'},
+  sa:{no:'Phần III',name:'Trả lời ngắn',pt:'0,25 điểm / câu'}
+};
+const LET=['A','B','C','D'];
+const TFPTS=[0,.1,.25,.5,1];
+(function numbering(){
+  const c={mcq:0,tf:0,sa:0};
+  Q.forEach(q=>{q.n=++c[q.t];});
+})();
+
+/* ============ Tiện ích ============ */
+const $=s=>document.querySelector(s);
+const fmtNum=x=>String(+x.toFixed(2)).replace('.',',');
+function fm(s){ return String(s).replace(/\{([^{}|]+)\|([^{}|]+)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>'); }
+function parseNum(s){ s=String(s).trim().replace(/\s/g,'').replace(',','.'); return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN; }
+
+/* ============ Trạng thái ============ */
+let S={view:'start',mode:'practice',i:0,resp:[],done:[],ask:false,from:'quiz'};
+function reset(){
+  S.resp=Q.map(q=>q.t==='tf'?[null,null,null,null]:q.t==='sa'?'':null);
+  S.done=Q.map(()=>false); S.i=0; S.ask=false; S.from='quiz';
+}
+function answered(i){
+  const q=Q[i],r=S.resp[i];
+  if(q.t==='mcq') return r!==null;
+  if(q.t==='tf') return r.some(x=>x!==null);
+  return r.trim()!=='';
+}
+function grade(i){
+  const q=Q[i],r=S.resp[i];
+  if(q.t==='mcq'){
+    if(r===null) return {p:0,m:.25,st:'none'};
+    return r===q.a?{p:.25,m:.25,st:'ok'}:{p:0,m:.25,st:'bad'};
+  }
+  if(q.t==='tf'){
+    if(!answered(i)) return {p:0,m:1,st:'none',k:0};
+    const k=q.s.reduce((a,s,j)=>a+(r[j]===s.a?1:0),0);
+    return {p:TFPTS[k],m:1,st:k===4?'ok':k===0?'bad':'part',k};
+  }
+  const v=parseNum(r);
+  if(r.trim()==='') return {p:0,m:.25,st:'none'};
+  return Math.abs(v-q.ans)<=Math.abs(q.ans)*0.01+1e-9?{p:.25,m:.25,st:'ok'}:{p:0,m:.25,st:'bad'};
+}
+const locked=i=>S.view==='review'||(S.mode==='practice'&&S.done[i]);
+const revealed=i=>locked(i);
+
+/* ============ Hiển thị ============ */
+function render(){
+  const app=$('#app');
+  app.innerHTML = S.view==='start'?vStart():S.view==='result'?vResult():vQuiz();
+  bind();
+  window.scrollTo({top:0});
+}
+
+function vStart(){
+  return `<div class="card hero">
+    <span class="tag">Vật lí 11 · Kết nối tri thức</span>
+    <h1>Bài test: Sóng dừng</h1>
+    <p class="sub">Chương II – Sóng · mức độ hiểu và suy luận</p>
+    <div class="stats">
+      <div class="stat"><b>18</b><span>Trắc nghiệm nhiều lựa chọn</span></div>
+      <div class="stat"><b>4</b><span>Câu đúng – sai</span></div>
+      <div class="stat"><b>6</b><span>Trả lời ngắn</span></div>
+    </div>
+    <div class="rules"><b>Cách tính điểm (thang 10)</b>
+      <ul>
+        <li>Phần I: 0,25 điểm mỗi câu · Phần III: 0,25 điểm mỗi câu</li>
+        <li>Phần II (4 ý a, b, c, d): đúng 1 ý được 0,1 · 2 ý được 0,25 · 3 ý được 0,5 · 4 ý được 1 điểm</li>
+        <li>Câu trả lời ngắn: nhập số, có thể dùng dấu phẩy hoặc dấu chấm thập phân</li>
+      </ul></div>
+    <div class="modes" role="group" aria-label="Chế độ làm bài">
+      <button class="mode" data-mode="practice" aria-pressed="${S.mode==='practice'}"><b>Luyện tập</b><span>Biết đúng – sai và xem lời giải ngay sau mỗi câu.</span></button>
+      <button class="mode" data-mode="test" aria-pressed="${S.mode==='test'}"><b>Kiểm tra</b><span>Được đổi đáp án; xem kết quả và lời giải khi nộp bài.</span></button>
+    </div>
+    <button class="btn big" id="go">Bắt đầu làm bài</button>
+  </div>`;
+}
+
+function vQuiz(){
+  const i=S.i,q=Q[i],sc=SEC[q.t],lk=locked(i),rev=S.view==='review';
+  const total=Q.length;
+  let h='';
+  if(rev) h+=`<div class="banner">Đang xem lại bài làm · các câu được hiển thị cùng đáp án và lời giải.</div>`;
+  h+=`<div class="top">
+      <div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${i+1}"><i style="width:${(i+1)/total*100}%"></i></div>
+      <div class="count">${i+1}/${total}</div>
+      ${rev?`<button class="linkbtn" data-act="result">Về kết quả</button>`:`<button class="linkbtn" data-act="finish">Nộp bài</button>`}
+    </div>`;
+  h+=`<div class="card">
+    <div class="meta"><span class="chip">${sc.no}</span><span>${sc.name}</span><span>·</span><span>${sc.pt}</span>
+      <span class="chip ${q.lv==='Hiểu'?'':'l2'}">${q.lv}</span></div>
+    <p class="qtext"><b>Câu ${q.n}.</b> ${fm(q.q)}</p>`;
+  if(q.fig) h+=`<div class="fig">${figSVG(q.fig)}</div>`;
+  h+=q.t==='mcq'?bMcq(i,lk):q.t==='tf'?bTf(i,lk):bSa(i,lk);
+  h+=`</div>`;
+
+  if(S.ask){
+    const un=Q.filter((_,k)=>!answered(k)).length;
+    h+=`<div class="card" style="margin-top:14px"><b>Nộp bài?</b> Bạn còn <b>${un}</b> câu chưa trả lời.
+      <div class="row"><button class="btn ghost" data-act="cancel">Quay lại làm tiếp</button><button class="btn" data-act="submit">Vẫn nộp bài</button></div></div>`;
+  }
+  const last=i===total-1;
+  h+=`<div class="nav">
+    <button class="btn ghost" data-act="prev" ${i===0?'disabled':''}>← Trước</button><span class="sp"></span>
+    ${last&&!rev?`<button class="btn" data-act="finish">Nộp bài</button>`:`<button class="btn" data-act="next" ${last?'disabled':''}>Câu tiếp →</button>`}
+  </div>`;
+  h+=vMap();
+  return h;
+}
+
+function bMcq(i,lk){
+  const q=Q[i],r=S.resp[i];
+  let h='<div class="opts">';
+  q.o.forEach((t,k)=>{
+    let c='opt';
+    if(lk){ if(k===q.a)c+=' ok'; else if(k===r)c+=' bad'; }
+    else if(k===r) c+=' sel';
+    h+=`<button class="${c}" data-opt="${k}" ${lk?'disabled':''}><span class="k">${LET[k]}</span><span>${fm(t)}</span></button>`;
+  });
+  h+='</div>';
+  if(lk){
+    const ok=r===q.a;
+    h+=`<div class="fb ${r===null?'part':ok?'ok':'bad'}"><b class="h">${r===null?'Bạn chưa chọn đáp án':ok?'Chính xác!':'Chưa đúng'} · Đáp án đúng: ${LET[q.a]}</b>${fm(q.e)}</div>`;
+  }
+  return h;
+}
+
+function bTf(i,lk){
+  const q=Q[i],r=S.resp[i];
+  let h='<div class="tf">';
+  q.s.forEach((s,j)=>{
+    const c=lk?(r[j]===s.a?'ok':'bad'):'';
+    h+=`<div class="st ${c}"><span class="k">${'abcd'[j]}</span><span>${fm(s.t)}</span>
+      <div class="tog"><button data-tf="${i}:${j}:1" class="${r[j]===true?'on':''}" ${lk?'disabled':''}>Đúng</button>
+      <button data-tf="${i}:${j}:0" class="${r[j]===false?'on':''}" ${lk?'disabled':''}>Sai</button></div>
+      ${lk?`<div class="why"><b>${s.a?'Đúng':'Sai'}.</b> ${fm(s.e)}</div>`:''}</div>`;
+  });
+  h+='</div>';
+  if(lk){
+    const g=grade(i);
+    h+=`<div class="fb ${g.st==='ok'?'ok':g.st==='bad'?'bad':'part'}"><b class="h">Đúng ${g.k}/4 ý · ${fmtNum(g.p)} điểm</b>Mỗi ý được giải thích ngay trong từng dòng phía trên.</div>`;
+  }else if(S.mode==='practice'){
+    const full=r.every(x=>x!==null);
+    h+=`<div class="row"><button class="btn" data-act="check" ${full?'':'disabled'}>Kiểm tra đáp án</button></div>
+        <p class="hint">Chọn Đúng hoặc Sai cho cả 4 ý rồi bấm Kiểm tra.</p>`;
+  }
+  return h;
+}
+
+function bSa(i,lk){
+  const q=Q[i],r=S.resp[i],g=lk?grade(i):null;
+  let h=`<div class="sa"><input id="sa" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp số" value="${r.replace(/"/g,'')}"
+      class="${lk?(g.st==='ok'?'ok':'bad'):''}" ${lk?'disabled':''} aria-label="Đáp số"><span class="unit">${q.u}</span>
+      ${!lk&&S.mode==='practice'?`<button class="btn" data-act="check" id="chk" ${r.trim()?'':'disabled'}>Kiểm tra</button>`:''}</div>`;
+  if(!lk) h+=`<p class="hint">Làm tròn nếu cần; có thể gõ dấu phẩy (3,5) hoặc dấu chấm (3.5).</p>`;
+  else h+=`<div class="fb ${g.st==='ok'?'ok':g.st==='bad'?'bad':'part'}"><b class="h">${g.st==='ok'?'Chính xác!':g.st==='none'?'Bạn chưa nhập đáp số':'Chưa đúng'} · Đáp án: ${fmtNum(q.ans)} ${q.u}</b>${fm(q.e)}</div>`;
+  return h;
+}
+
+function vMap(){
+  const rev=S.view==='review';
+  let h='<details class="map"><summary>▾ Danh sách câu hỏi</summary><div class="grid">';
+  let last='';
+  Q.forEach((q,k)=>{
+    if(q.t!==last){h+=`<div class="gsec">${SEC[q.t].no} · ${SEC[q.t].name}</div>`;last=q.t;}
+    let c='';
+    if(rev||(S.mode==='practice'&&S.done[k])) { const st=grade(k).st; c=st==='none'?'':st; }
+    else if(answered(k)) c='a';
+    if(k===S.i) c+=' cur';
+    h+=`<button class="${c}" data-go="${k}" aria-label="Câu ${k+1}">${k+1}</button>`;
+  });
+  return h+'</div></details>';
+}
+
+function vResult(){
+  const parts={mcq:{p:0,m:0,ok:0,n:0},tf:{p:0,m:0,ok:0,n:0},sa:{p:0,m:0,ok:0,n:0}};
+  let tot=0;
+  Q.forEach((q,k)=>{const g=grade(k),x=parts[q.t];x.p+=g.p;x.m+=g.m;x.n++;if(g.st==='ok')x.ok++;tot+=g.p;});
+  const cm=tot>=8?'Rất tốt! Bạn nắm vững kiến thức về sóng dừng.':tot>=6.5?'Khá tốt. Xem lại các câu sai để củng cố thêm.':tot>=5?'Đạt yêu cầu. Nên ôn lại điều kiện sóng dừng và vị trí nút – bụng.':'Cần ôn lại. Hãy xem lời giải từng câu rồi làm lại bài.';
+  let h=`<div class="card"><div class="score"><div class="n">${fmtNum(tot)}<small> / 10</small></div><p>${cm}</p></div>
+  <table class="res"><thead><tr><th>Phần</th><th>Số câu đúng hoàn toàn</th><th>Điểm</th></tr></thead><tbody>`;
+  ['mcq','tf','sa'].forEach(t=>{const x=parts[t];
+    h+=`<tr><td>${SEC[t].no} · ${SEC[t].name}</td><td>${x.ok}/${x.n}</td><td><b>${fmtNum(x.p)}</b> / ${fmtNum(x.m)}</td></tr>`;});
+  h+=`</tbody></table>
+  <div class="legend"><span><i style="border-color:var(--ok);background:var(--ok-soft)"></i>Đúng</span>
+  <span><i style="border-color:var(--warn);background:var(--warn-soft)"></i>Đúng một phần</span>
+  <span><i style="border-color:var(--bad);background:var(--bad-soft)"></i>Sai</span>
+  <span><i style="border-color:var(--line)"></i>Chưa làm</span></div>
+  <div class="grid" style="margin-top:0">`;
+  let last='';
+  Q.forEach((q,k)=>{
+    if(q.t!==last){h+=`<div class="gsec">${SEC[q.t].no} · ${SEC[q.t].name}</div>`;last=q.t;}
+    const st=grade(k).st;
+    h+=`<button class="${st==='none'?'':st}" data-rev="${k}" aria-label="Xem lại câu ${k+1}">${k+1}</button>`;
+  });
+  h+=`</div><p class="hint">Bấm vào số câu để xem đáp án và lời giải.</p>
+  <div class="row"><button class="btn" data-rev="0">Xem lại từng câu</button><button class="btn ghost" id="again">Làm lại từ đầu</button></div></div>`;
+  return h;
+}
+
+/* ============ Sự kiện ============ */
+function go(k){ S.i=Math.max(0,Math.min(Q.length-1,k)); S.ask=false; render(); }
+function bind(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;render();});
+  const g=$('#go'); if(g) g.onclick=()=>{reset();S.view='quiz';render();};
+  const ag=$('#again'); if(ag) ag.onclick=()=>{S.view='start';render();};
+  document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>pick(+b.dataset.opt));
+  document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{
+    const [i,j,v]=b.dataset.tf.split(':').map(Number); if(locked(i))return;
+    S.resp[i][j]=v===1; render(); keepScroll();
+  });
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{S.view='review';S.i=+b.dataset.rev;render();});
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+  const sa=$('#sa');
+  if(sa&&!sa.disabled){
+    sa.oninput=()=>{S.resp[S.i]=sa.value; const c=$('#chk'); if(c)c.disabled=!sa.value.trim();};
+    sa.onkeydown=e=>{ if(e.key==='Enter'&&S.mode==='practice'&&sa.value.trim()) act('check'); };
+    if(window.innerWidth>700) sa.focus();
+  }
+}
+let _y=0; function keepScroll(){ /* giữ vị trí cuộn khi chọn ý đúng/sai */ window.scrollTo({top:_y}); }
+document.addEventListener('pointerdown',()=>{_y=window.scrollY;},true);
+
+function pick(k){
+  const i=S.i; if(locked(i))return;
+  S.resp[i]=k; if(S.mode==='practice') S.done[i]=true;
+  render(); keepScroll();
+}
+function act(a){
+  const i=S.i;
+  if(a==='next') go(i+1);
+  else if(a==='prev') go(i-1);
+  else if(a==='check'){ S.done[i]=true; render(); keepScroll(); }
+  else if(a==='finish'){
+    const un=Q.filter((_,k)=>!answered(k)).length;
+    if(un>0){S.ask=true;render();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});} else {S.view='result';render();}
+  }
+  else if(a==='cancel'){S.ask=false;render();}
+  else if(a==='submit'){S.ask=false;S.view='result';render();}
+  else if(a==='result'){S.view='result';render();}
+}
+document.addEventListener('keydown',e=>{
+  if(S.view==='start'||S.view==='result'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;
+  const q=Q[S.i];
+  if(e.key==='ArrowRight') go(S.i+1);
+  else if(e.key==='ArrowLeft') go(S.i-1);
+  else if(q.t==='mcq'&&'abcd'.includes(e.key.toLowerCase())&&e.key.length===1) pick('abcd'.indexOf(e.key.toLowerCase()));
+});
+
+render();
+</script>
+</body>
+</html>
